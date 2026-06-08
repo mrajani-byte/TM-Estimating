@@ -86,20 +86,20 @@ SEED_RATE_SETS = [
     RateSet(
         version=1,
         effective_from="2026-03-01",
-        headline_rate=35.0,
+        headline_rate=35.0,   # = Bucket C rate (March); headline QUOTE = Bucket C price
         foil_rate=20.0,
         bucket_rates={"A": 48.0, "B": 42.0, "C": 35.0, "D": 32.0},
         extra_rates={"0-1K": 60.0, "blowmoulding": 62.0},
-        note="Initial rate set (March 2026, validated against historical quotes).",
+        note="March 2026 rates (A48/B42/C35/D32). Headline = Bucket C (35).",
     ),
     RateSet(
         version=2,
         effective_from="2026-04-01",
-        headline_rate=38.0,
+        headline_rate=38.0,   # = Bucket C rate; the headline QUOTE is the Bucket C price
         foil_rate=20.0,
-        bucket_rates={"A": 48.0, "B": 42.0, "C": 35.0, "D": 32.0},
+        bucket_rates={"A": 52.0, "B": 45.0, "C": 38.0, "D": 35.0},
         extra_rates={"0-1K": 60.0, "blowmoulding": 62.0},
-        note="Headline rate raised 35 → 38 (current; Apr–Jun 2026).",
+        note="Current rates Apr–Jun 2026 (A52/B45/C38/D35). Headline = Bucket C (38).",
     ),
 ]
 

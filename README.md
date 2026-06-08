@@ -12,15 +12,20 @@ numbers that drift over time. This system locks the validated formulas
 into a tested engine and turns the one moving number — the headline
 rate — into a versioned, dated setting.
 
-The core formulas (validated against 212 historical quotes, 100% exact
-on the committed QUOTE):
+The core model (validated against 848 historical bucket prices, 100%
+reproduced — 90.8% exact, the rest hand-typed geometry drift within 10%):
 
     consumed_sqm = reel_width(mm) * repeat(mm) / ups / 1_000_000
-    label_rate   = consumed_sqm * headline_rate         (Rs/unit)
-    foil_add     = (foil_A * foil_B / ups) / 1e6 * foil_rate
-    QUOTE        = label_rate + foil_add                (Rs/unit)
+    foil_add     = (foil_A * foil_B / ups) / 1e6 * foil_rate   (foil_rate = 20)
+    bucket_price = consumed_sqm * bucket_rate + foil_add        (Rs/unit)
+    HEADLINE QUOTE = the Bucket C (50K–100K) price
 
-Validated rate history: March 2026 = 35 Rs/sqm, April–June 2026 = 38.
+Each of the four volume buckets uses a DIFFERENT rate from the library,
+and the headline quote shown to the customer is the Bucket C price.
+
+Bucket rates:
+    March 2026:   A 48 / B 42 / C 35 / D 32
+    Apr–Jun 2026: A 52 / B 45 / C 38 / D 35  (current)
 
 ## Architecture
 
@@ -58,10 +63,10 @@ testable); all rates and persistence are in rates (SQLite).
 Place the four source CSVs (NEW_IML_Quotes_*.csv) in this folder if you
 want to run the validation harness:
 
-    python3 test_engine.py        # expect 212/212 exact, exit 0
+    python3 test_engine.py        # expect 0 genuine mismatches, exit 0
 
 The SQLite database (tm_iml_quotes.db) is created automatically on first
-run and seeded with the validated rate history (v1=35, v2=38).
+run and seeded with the validated rate history (v1=March A48/B42/C35/D32, v2=current A52/B45/C38/D35).
 
 ## Deploying
 

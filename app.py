@@ -82,7 +82,7 @@ with col_b:
         st.markdown(
             f'<div style="text-align:right;margin-top:8px;">'
             f'<span class="tm-rate-pill">Active rates: v{current.version} · '
-            f'headline ₹{current.headline_rate:g}/sqm</span></div>',
+            f'headline ₹{current.headline_rate:g}/sqm (Bucket C)</span></div>',
             unsafe_allow_html=True,
         )
 
@@ -210,7 +210,7 @@ with tab_quote:
             st.caption(f"= label ₹{result.headline_label_rate:.4f}"
                        + (f" + foil ₹{result.headline_foil_add:.4f}"
                           if result.headline_foil_add else "")
-                       + f"  ·  at rate ₹{active.headline_rate:g}/sqm")
+                       + f"  ·  Bucket C (50–100K) @ ₹{active.bucket_rates.get('C', active.headline_rate):g}/sqm")
         h2.metric("Consumed film", f"{result.consumed_sqm*1e4:.1f} cm²/unit",
                   help=f"{result.consumed_sqm:.6f} sqm = reel×repeat/ups")
         h3.metric("Layout", f"{int(ups)} ups",

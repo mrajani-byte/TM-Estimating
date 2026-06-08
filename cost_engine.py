@@ -53,12 +53,20 @@ DEFAULT_FOIL_RATE = 20.0       # Rs/sqm of foil area
 # Volume-keyed bucket rates (Rs/sqm), from the sheet's rate library.
 # bucket key -> (qty_low_exclusive, qty_high_inclusive, rate_rs_per_sqm)
 # Bucket A is 0–10K, B 10K–50K, C 50K–100K, D 100K+.
+#
+# IMPORTANT: each bucket uses a DIFFERENT rate from the library, and the
+# headline QUOTE shown on the sheet is the BUCKET C (50–100K) price.
+# Current (Apr–Jun 2026) rates: A52 / B45 / C38 / D35.
+# March 2026 rates were:        A48 / B42 / C35 / D32.
 DEFAULT_BUCKETS = [
-    {"key": "A", "label": "0 – 10K",     "qty_low": 0,      "qty_high": 10_000,   "rate": 48.0},
-    {"key": "B", "label": "10K – 50K",   "qty_low": 10_000, "qty_high": 50_000,   "rate": 42.0},
-    {"key": "C", "label": "50K – 100K",  "qty_low": 50_000, "qty_high": 100_000,  "rate": 35.0},
-    {"key": "D", "label": "100K +",      "qty_low": 100_000,"qty_high": None,     "rate": 32.0},
+    {"key": "A", "label": "0 – 10K",     "qty_low": 0,      "qty_high": 10_000,   "rate": 52.0},
+    {"key": "B", "label": "10K – 50K",   "qty_low": 10_000, "qty_high": 50_000,   "rate": 45.0},
+    {"key": "C", "label": "50K – 100K",  "qty_low": 50_000, "qty_high": 100_000,  "rate": 38.0},
+    {"key": "D", "label": "100K +",      "qty_low": 100_000,"qty_high": None,     "rate": 35.0},
 ]
+
+# The headline quote is defined as the price at this bucket.
+HEADLINE_BUCKET_KEY = "C"
 
 # Extra library rates available for edge cases (not used in the standard
 # 4-bucket grid, but kept so the live rate manager can expose them).
@@ -197,15 +205,12 @@ def compute_quote(geometry: Geometry,
     cs = geometry.consumed_sqm
     fa = foil_add(foil, geometry.ups, foil_rate) if (foil and foil.has_foil) else 0.0
 
-    # Headline (the committed QUOTE the sheet shows)
-    h_label = label_rate(cs, headline_rate)
-    h_quote = h_label + fa
-
-    # Per-bucket grid
+    # Per-bucket grid — each bucket uses its OWN rate from the library.
     bucket_prices: list[BucketPrice] = []
+    headline_bucket = None
     for b in buckets:
         lr = label_rate(cs, b["rate"])
-        bucket_prices.append(BucketPrice(
+        bp = BucketPrice(
             key=b["key"],
             label=b["label"],
             qty_low=b["qty_low"],
@@ -214,11 +219,22 @@ def compute_quote(geometry: Geometry,
             label_rate=round(lr, 4),
             foil_add=round(fa, 4),
             unit_price=round(lr + fa, 4),
-        ))
+        )
+        bucket_prices.append(bp)
+        if b["key"] == HEADLINE_BUCKET_KEY:
+            headline_bucket = bp
+
+    # Headline QUOTE = the Bucket C (50–100K) price, matching the sheet.
+    # Fall back to headline_rate only if no Bucket C exists (custom grids).
+    if headline_bucket is not None:
+        h_label = label_rate(cs, headline_bucket.rate)
+    else:
+        h_label = label_rate(cs, headline_rate)
+    h_quote = h_label + fa
 
     return QuoteResult(
         consumed_sqm=round(cs, 6),
-        headline_rate=headline_rate,
+        headline_rate=headline_bucket.rate if headline_bucket else headline_rate,
         foil_rate=foil_rate,
         headline_label_rate=round(h_label, 4),
         headline_foil_add=round(fa, 4),
